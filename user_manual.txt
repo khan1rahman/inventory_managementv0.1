@@ -28,7 +28,23 @@ Key Capabilities:
   - Git
 
 
-3. INSTALLATION AFTER CLONING
+3. ONE-COMMAND QUICKSTART (RECOMMENDED AFTER CLONING)
+--------------------------------------------------------------------------------
+From the cloned repository folder, one script installs missing dependencies,
+verifies/seeds SQLite if empty, builds Next.js if needed, and starts both
+servers automatically:
+
+Windows (Double-click or PowerShell / CMD):
+  quickstart.bat                 (uses default ports 8000 / 3000)
+  quickstart.bat 8001 3001       (optional custom backend & frontend ports)
+
+Linux / macOS / Raspberry Pi:
+  chmod +x quickstart.sh
+  ./quickstart.sh                (uses default ports 8000 / 3000)
+  ./quickstart.sh 8001 3001      (optional custom backend & frontend ports)
+
+
+4. MANUAL INSTALLATION AFTER CLONING
 --------------------------------------------------------------------------------
 Clone the repository and enter the project folder:
 
@@ -64,7 +80,7 @@ B) Setup Frontend (Next.js)
   cd ..
 
 
-4. CONFIGURATION (OPTIONAL ENVIRONMENT VARIABLES)
+5. CONFIGURATION (OPTIONAL ENVIRONMENT VARIABLES)
 --------------------------------------------------------------------------------
 Frontend runtime backend target (frontend/.env.local — not committed to Git):
   Create frontend/.env.local if your backend is NOT on http://127.0.0.1:8000:
@@ -82,7 +98,7 @@ Backend optional environment variables:
                              report check on startup and hourly scheduler
 
 
-5. RUNNING THE APPLICATION
+6. RUNNING THE APPLICATION MANUALLY
 --------------------------------------------------------------------------------
 Open two terminals at the project root directory.
 
@@ -109,7 +125,7 @@ Access URLs:
   - Health Check    : http://127.0.0.1:8000/health
 
 
-6. DEFAULT LOGIN & PERMISSIONS (ADMIN / USERS)
+7. DEFAULT LOGIN & PERMISSIONS (ADMIN / USERS)
 --------------------------------------------------------------------------------
 Default Master Admin Credentials:
   Username : admin
@@ -129,7 +145,7 @@ Access Control Rules:
                      * reports:generate, reports:delete
 
 
-7. PAGES & WORKFLOWS GUIDE
+8. PAGES & WORKFLOWS GUIDE
 --------------------------------------------------------------------------------
 Left Sidebar (Floating Glass Island):
   Available across every page for switching between all 5 pages, checking
@@ -182,7 +198,7 @@ Page 5 — Monthly Reports (/reports):
   - Auto-generates the previous month's report on the 1st of every month.
 
 
-8. RUNNING TESTS & VERIFICATION
+9. RUNNING TESTS & VERIFICATION
 --------------------------------------------------------------------------------
 Backend unit & API tests (uses isolated temp DBs; preserves data/inventory_manager.db):
   .\.venv\Scripts\python.exe -m unittest discover -s tests -v

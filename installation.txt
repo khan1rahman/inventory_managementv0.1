@@ -1,0 +1,103 @@
+================================================================================
+ELECTROSTOCK OS — INSTALLATION & QUICKSTART GUIDE
+================================================================================
+
+Repository: https://github.com/khan1rahman/inventory_managementv0.1.git
+
+
+1. SYSTEM PREREQUISITES
+--------------------------------------------------------------------------------
+Install the following tools before cloning (restart your terminal after install):
+
+  1) Git          : https://git-scm.com/downloads
+  2) Python 3.12+ : https://www.python.org/downloads/
+                    (Windows: check "Add python.exe to PATH" during install)
+  3) Node.js 20+  : https://nodejs.org/  (includes npm)
+
+Verify installed versions:
+  git --version
+  python --version      (Linux/macOS: python3 --version)
+  node --version
+  npm --version
+
+
+2. STEP-BY-STEP INSTALLATION (WINDOWS — USING quickstart.bat)
+--------------------------------------------------------------------------------
+Step 1: Clone the repository and enter the folder
+  git clone https://github.com/khan1rahman/inventory_managementv0.1.git
+  cd inventory_managementv0.1
+
+Step 2: Run quickstart.bat
+  Option A (Double-click):
+    Open the folder in File Explorer and double-click quickstart.bat.
+
+  Option B (CMD or PowerShell — default ports 8000 & 3000):
+    .\quickstart.bat
+
+  Option C (Custom ports — if port 8000 or 3000 is already in use):
+    .\quickstart.bat 8001 3001
+
+What quickstart.bat does automatically on first run:
+  [1/5] Creates the local Python virtual environment (.venv)
+  [2/5] Installs Python backend packages from requirements.txt
+  [3/5] Initializes and verifies SQLite (data/inventory_manager.db) and seeds
+        initial materials from 1.xlsx if the materials table is empty
+  [4/5] Installs Next.js frontend dependencies (frontend/node_modules)
+  [5/5] Builds the Next.js production bundle (frontend/.next)
+  -> Starts the FastAPI backend and Next.js frontend in two terminal windows
+     and opens the web app automatically in your browser.
+
+
+3. INSTALLATION ON LINUX / MACOS / RASPBERRY PI
+--------------------------------------------------------------------------------
+Step 1: Clone the repository and enter the folder
+  git clone https://github.com/khan1rahman/inventory_managementv0.1.git
+  cd inventory_managementv0.1
+
+Step 2: Make quickstart.sh executable and run it
+  chmod +x quickstart.sh
+  ./quickstart.sh
+
+  Optional custom ports (example 8001 & 3001):
+  ./quickstart.sh 8001 3001
+
+  Press Ctrl+C in that terminal anytime to stop both servers cleanly.
+
+
+4. FIRST LOGIN & URLS
+--------------------------------------------------------------------------------
+  Web App (UI) : http://127.0.0.1:3000   (or custom frontend port, e.g. :3001)
+  Swagger API  : http://127.0.0.1:8000/docs
+  Health Check : http://127.0.0.1:8000/health
+
+Default Master Admin Credentials:
+  Username : admin
+  Password : admin123
+
+Click "Master Login" in the top bar (or "Sign In" at the bottom-left sidebar)
+to sign in as admin and create additional users with granular permissions.
+
+
+5. SUBSEQUENT RUNS (AFTER FIRST INSTALL)
+--------------------------------------------------------------------------------
+You do not need to reinstall dependencies again. Simply run quickstart.bat
+(Windows) or ./quickstart.sh (Linux/macOS); existing .venv, SQLite data,
+node_modules, and .next build are reused automatically and both servers start
+right away.
+
+
+6. TROUBLESHOOTING
+--------------------------------------------------------------------------------
+- Port 8000 or 3000 already in use:
+    Run with free ports ->  .\quickstart.bat 8001 3001
+
+- "python" or "npm" not recognized in terminal:
+    Re-install with PATH enabled, close all terminals, and open a new terminal.
+
+- Updating after pulling UI changes from Git:
+    If frontend source changed after a `git pull`, rebuild the UI once before
+    starting:
+      npm --prefix frontend run build
+
+For complete page-by-page features and workflow documentation, see user_manual.txt.
+================================================================================
