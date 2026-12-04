@@ -1,0 +1,14 @@
+services:
+  database:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    image: electronics_inventory
+    container_name: electronics_inventory_dev
+    working_dir: /workspace
+    volumes:
+      - ./data:/data
+      - .:/workspace
+    environment:
+      INVENTORY_DB_PATH: /data/inventory_manager.db
+    restart: unless-stopped

@@ -1,0 +1,194 @@
+================================================================================
+ELECTRONICS INVENTORY MANAGEMENT SYSTEM (ElectroStock OS) — USER MANUAL
+================================================================================
+
+1. OVERVIEW
+--------------------------------------------------------------------------------
+ElectroStock OS is a modular Electronics Inventory, Multi-BOM, Material Issue,
+and Monthly Reporting application powered by:
+  - Backend : Python 3.12+, FastAPI, SQLite (WAL mode + SQL-enforced integrity)
+  - Frontend: Next.js (App Router), TypeScript, Tailwind CSS (Graphite & Mint
+              layered glass UI with global runtime API proxy)
+
+Key Capabilities:
+  - Inventory Master catalog with immutable IN/OUT stock balance ledger
+  - Sequential Product IDs (DEVICE01, DEVICE02, ...) and Multiple BOM versions
+    per product (BOM1, BOM2, ...) inheriting properties from materials
+  - Product BOM quantity multiplier for preparing Material Issue OUT batches
+  - Granular 12-action role-based permissions managed by Admin + default read
+    access for all users
+  - Automated previous-month report snapshots on the 1st day of every month,
+    with manual generation and CSV/JSON export
+
+
+2. PREREQUISITES
+--------------------------------------------------------------------------------
+  - Python 3.12 or newer
+  - Node.js 20.x or newer & npm 10+
+  - Git
+
+
+3. INSTALLATION AFTER CLONING
+--------------------------------------------------------------------------------
+Clone the repository and enter the project folder:
+
+  git clone <YOUR_GITHUB_REPO_URL>
+  cd <REPO_FOLDER>
+
+A) Setup Backend (Python + SQLite)
+----------------------------------
+Windows PowerShell:
+  python -m venv .venv
+  .\.venv\Scripts\Activate.ps1
+  pip install -r requirements.txt
+  python scripts/verify_database.py
+
+Linux / macOS / Raspberry Pi:
+  python3 -m venv .venv
+  source .venv/bin/activate
+  pip install -r requirements.txt
+  python3 scripts/verify_database.py
+
+Optional — Seed initial materials list from 1.xlsx (safe & idempotent):
+  python scripts/seed_materials.py
+
+Note: Running verify_database.py creates/initializes data/inventory_manager.db
+with all 6 tables (materials, transaction_table, products, bom_table, users,
+monthly_reports) and creates the default admin user automatically.
+
+B) Setup Frontend (Next.js)
+---------------------------
+  cd frontend
+  npm install
+  npm run build
+  cd ..
+
+
+4. CONFIGURATION (OPTIONAL ENVIRONMENT VARIABLES)
+--------------------------------------------------------------------------------
+Frontend runtime backend target (frontend/.env.local — not committed to Git):
+  Create frontend/.env.local if your backend is NOT on http://127.0.0.1:8000:
+
+  BACKEND_ORIGIN=http://127.0.0.1:8000
+
+Backend optional environment variables:
+  INVENTORY_DB_PATH          Custom SQLite path (default: data/inventory_manager.db)
+  INVENTORY_ADMIN_PASSWORD   Initial admin password on DB init (default: admin123)
+  INVENTORY_AUTH_ENABLED     "true" to require Bearer auth on all API calls
+                             (default: "false" for local read convenience;
+                              permissions are always enforced once signed in)
+  INVENTORY_TOKEN_SECRET     Signing key for HMAC access tokens
+  INVENTORY_AUTO_REPORTS     "true" (default) enables automatic previous-month
+                             report check on startup and hourly scheduler
+
+
+5. RUNNING THE APPLICATION
+--------------------------------------------------------------------------------
+Open two terminals at the project root directory.
+
+Default Ports (Backend :8000, Frontend :3000):
+  Terminal 1 (FastAPI):
+    .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8000
+    (Linux/macOS: ./.venv/bin/python -m uvicorn backend.app.main:app --reload --port 8000)
+
+  Terminal 2 (Next.js):
+    npm --prefix frontend run start -- --port 3000
+
+Using Custom Ports (Example: Backend :8001, Frontend :3001):
+  Terminal 1:
+    .\.venv\Scripts\python.exe -m uvicorn backend.app.main:app --reload --port 8001
+
+  Terminal 2 (PowerShell):
+    $env:BACKEND_ORIGIN="http://127.0.0.1:8001"
+    npm --prefix frontend run start -- --port 3001
+
+Access URLs:
+  - Web Application : http://127.0.0.1:3000  (or :3001)
+  - Swagger UI Docs : http://127.0.0.1:8000/docs
+  - ReDoc Docs      : http://127.0.0.1:8000/redoc
+  - Health Check    : http://127.0.0.1:8000/health
+
+
+6. DEFAULT LOGIN & PERMISSIONS (ADMIN / USERS)
+--------------------------------------------------------------------------------
+Default Master Admin Credentials:
+  Username : admin
+  Password : admin123   (change via Admin -> Users Drawer or INVENTORY_ADMIN_PASSWORD)
+
+Access Control Rules:
+  - Read Access  : Every signed-in user has read access across all 5 pages.
+  - Admin Role   : Unrestricted access; only Admin can add/delete users and
+                   assign or edit user permissions.
+  - Standard User: Admin selects from 12 granular write/update/delete permissions
+                   when creating a user (and can update them anytime via
+                   "Edit Permissions" inside the Users / Issuers drawer):
+                     * materials:create, materials:update
+                     * stock:in, stock:out
+                     * products:create, products:update, products:delete
+                     * bom:create, bom:update, bom:delete
+                     * reports:generate, reports:delete
+
+
+7. PAGES & WORKFLOWS GUIDE
+--------------------------------------------------------------------------------
+Left Sidebar (Floating Glass Island):
+  Available across every page for switching between all 5 pages, checking
+  API/DB health, opening Stock Alerts or Users drawers, and Master Login/Logout.
+
+Top Command Bar:
+  - Scoped Search Bar (Ctrl+K): Search specifically by Items, Products, Users,
+    or All with instant dropdown results.
+  - Quick Stock Drawer: Type-to-suggest + dropdown material picker for fast
+    single-item IN or OUT transactions.
+  - Stock Alerts Drawer: View zero/low-stock materials and jump directly to IN.
+
+Page 1 — Dashboard (/):
+  - Hero Card showing auth state, quick actions, and live counts.
+  - 3 non-interactive single-row status chips: rotating Alerts (red text),
+    Last Issued (user & timestamp), and Last IN (timestamp & supplier).
+  - 5 Purpose Cards summarizing Inventory, Issue Out, Products/BOMs, Users, and
+    Monthly Reports.
+
+Page 2 — Inventory Master (/inventory):
+  - Fixed-height scrollable materials table, live character-matching search,
+    Category/Stock filters, and sorting by Item ID or Category.
+  - "Add New Material": Opens form to register a new component in inventory.
+  - "Update Materials": Scalable multi-row bulk IN form to add stock to multiple
+    existing materials at once.
+  - Tabs to switch between Materials List, IN History, and OUT History.
+
+Page 3 — Material Issue Out (/issue-out):
+  - Select User and Date/Time (DD/MM/YY HH:MM 24-hour format).
+  - "Prepare from BOM": Pick a Product and Product Quantity to auto-populate the
+    staging table using the product's latest-updated BOM multiplied by qty.
+  - Row-wise Issue Staging Table (Sr. No, Item ID search/dropdown, Description,
+    Category, Subcategory, Qty Issued, Qty Available, Purpose [Products / rnd /
+    other]) -> click "Issue Listed Materials" to commit atomically.
+  - Sortable Issued Material History (by Date & User) with Printable Receipt
+    slips on every row.
+
+Page 4 — Products & Multi-BOMs (/products):
+  - Scrollable Products table (5 rows visible default with Scale In / Scale Out).
+  - Click any Product to view its BOM versions (BOM1, BOM2, ...), or click
+    "All BOMs" to list all BOMs across products.
+  - "Create New BOM": Multi-row builder with live type-to-suggest & dropdown
+    material selection. If a material is missing, prompts you to add it to
+    Materials first. Tracks "BOM Created By: <username>".
+
+Page 5 — Monthly Reports (/reports):
+  - Month Selector & Year Selector -> generate, inspect, and export (CSV/JSON)
+    snapshots with ITEMID, ITEM, DESCRIPTION, TOTAL IN, TOTAL OUT,
+    TOTAL IN OUT TRANSACTIONS, and OUT OF STOCK MATERIAL.
+  - Auto-generates the previous month's report on the 1st of every month.
+
+
+8. RUNNING TESTS & VERIFICATION
+--------------------------------------------------------------------------------
+Backend unit & API tests (uses isolated temp DBs; preserves data/inventory_manager.db):
+  .\.venv\Scripts\python.exe -m unittest discover -s tests -v
+  .\.venv\Scripts\python.exe scripts/verify_database.py
+
+Frontend typecheck, lint & production build:
+  npm --prefix frontend run build
+  npm --prefix frontend run lint
+================================================================================
